@@ -1,0 +1,31 @@
+name: Wake Streamlit Apps
+
+on:
+  schedule:
+    # Every 6 hours (at minute 0). Times are UTC.
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install requirements
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-wake.txt
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Wake Streamlit apps
+        run: python scripts/wake_streamlit_apps.py
